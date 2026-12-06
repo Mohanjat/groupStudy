@@ -16,6 +16,24 @@ function addMinutes(time, minutes) {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function timerPayload(session, totalMs) {
+  const minutes = Math.min(1439, Math.max(1, Math.round(totalMs / 60000)));
+  return {
+    data: {
+      ...(session.savedSessionId ? { id: session.savedSessionId } : {}),
+      date: session.date,
+      start_time: session.startTime,
+      end_time: addMinutes(session.startTime, minutes),
+      subject: session.subject,
+      topic: session.topic,
+      notes: "",
+      resource_url: "",
+      source: "timer",
+    },
+    minutes,
+  };
+}
+
 export function TimerProvider({ children }) {
   const { profile } = useAppData();
   const queryClient = useQueryClient();
@@ -76,10 +94,28 @@ export function TimerProvider({ children }) {
         .catch(() => toast.error("Something went wrong. Please try again."));
     };
 
-    const pause = () => {
-      setSession((s) =>
-        s && s.running ? { ...s, accumulatedMs: s.accumulatedMs + (Date.now() - s.runStartedAt), running: false } : s,
-      );
+    const pause = async () => {
+      if (!session?.running || saving) return;
+      const pausedSession = {
+        ...session,
+        accumulatedMs: session.accumulatedMs + Math.max(0, Date.now() - session.runStartedAt),
+        running: false,
+      };
+      const { data, minutes } = timerPayload(pausedSession, pausedSession.accumulatedMs);
+      setSession(pausedSession);
+      setSaving(true);
+      try {
+        const saved = await saveSession({ data });
+        setSession((current) => current ? { ...current, savedSessionId: saved.id } : current);
+        toast.success(`Focus paused · ${minutes} minute${minutes === 1 ? "" : "s"} added to today's log`);
+        void queryClient.invalidateQueries().catch(() => {
+          toast.error("Your session was saved, but today's totals could not refresh. Please reload.");
+        });
+      } catch {
+        toast.error("Focus is paused, but the session could not be saved. Please try again.");
+      } finally {
+        setSaving(false);
+      }
     };
 
     const resume = () => {
@@ -95,21 +131,10 @@ export function TimerProvider({ children }) {
     const finish = async () => {
       if (!session || saving) return;
       const totalMs = session.accumulatedMs + (session.running ? Date.now() - session.runStartedAt : 0);
-      const minutes = Math.min(1439, Math.max(1, Math.round(totalMs / 60000)));
+      const { data, minutes } = timerPayload(session, totalMs);
       setSaving(true);
       try {
-        await saveSession({
-          data: {
-            date: session.date,
-            start_time: session.startTime,
-            end_time: addMinutes(session.startTime, minutes),
-            subject: session.subject,
-            topic: session.topic,
-            notes: "",
-            resource_url: "",
-            source: "timer",
-          },
-        });
+        await saveSession({ data });
         setSession(null);
         await queryClient.invalidateQueries();
         toast.success(`Logged ${minutes} minute${minutes === 1 ? "" : "s"} of ${session.subject}`);

@@ -39,6 +39,7 @@ export function FocusTimerControls({ inline = false }) {
         className={inline ? "h-8 w-8 shrink-0" : "h-9 w-9 shrink-0"}
         aria-label={session.running ? "Pause focus timer" : "Resume focus timer"}
         title={session.running ? "Pause timer" : "Resume timer"}
+        disabled={saving}
         onClick={session.running ? pause : resume}
       >
         {session.running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}

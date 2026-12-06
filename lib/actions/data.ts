@@ -79,7 +79,7 @@ export async function saveSession(input: unknown) {
   for (const group of groups) {
     const groupId = idOf(group);
     await Activity.findOneAndUpdate({ ref_id: idOf(saved), group_id: groupId, type: "session" }, { $set: { actor_email: user.email, actor_name: profile?.full_name || user.full_name, actor_avatar: profile?.avatar_url || "", group_name: group.name, subject: data.subject, topic: data.topic, duration_minutes: duration, session_date: data.date, message: data.topic || data.subject }, $setOnInsert: { type: "session", ref_id: idOf(saved), group_id: groupId, reactions: [], comments: [] } }, { upsert: true, new: true });
-    if (profile?.notify_group_activity !== false) for (const recipient of (group.member_emails || []).filter((email: string) => email !== user.email).slice(0, 12)) await notifyUser(recipient, `${profile?.full_name || "A crewmate"} logged a session`, `${data.subject}${data.topic ? ` · ${data.topic}` : ""} for ${(duration / 60).toFixed(1)}h in ${group.name}`, "session", "/feed");
+    if (!data.id && profile?.notify_group_activity !== false) for (const recipient of (group.member_emails || []).filter((email: string) => email !== user.email).slice(0, 12)) await notifyUser(recipient, `${profile?.full_name || "A crewmate"} logged a session`, `${data.subject}${data.topic ? ` · ${data.topic}` : ""} for ${(duration / 60).toFixed(1)}h in ${group.name}`, "session", "/feed");
   }
   return { ...shape(saved as unknown as Record<string, unknown>), duration_label: `${Math.floor(duration / 60)}h ${duration % 60}m` };
 }
