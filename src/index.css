@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 245 58% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 160 84% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 95% 44%;
+    --warning-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 245 58% 51%;
+    --chart-1: 245 58% 51%;
+    --chart-2: 160 84% 30%;
+    --chart-3: 32 95% 44%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 271 81% 56%;
+    --radius: 0.5rem;
+    --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 245 58% 51%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 245 58% 51%;
+  }
+
+  .dark {
+    --background: 222 44% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 39% 10%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 39% 10%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 15%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 15%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 160 84% 39%;
+    --success-foreground: 222 47% 11%;
+    --warning: 32 95% 52%;
+    --warning-foreground: 222 47% 11%;
+    --border: 217 33% 18%;
+    --input: 217 33% 18%;
+    --ring: 239 84% 67%;
+    --chart-1: 239 84% 67%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 32 95% 52%;
+    --chart-4: 199 89% 58%;
+    --chart-5: 271 81% 66%;
+    --sidebar-background: 222 39% 10%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 239 84% 67%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 217 33% 15%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 217 33% 18%;
+    --sidebar-ring: 239 84% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-primary/15;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* --- Mobile / Android WebView readiness (additive, desktop unaffected) --- */
+
+/* No rubber-band chaining to the WebView itself; inner scrollers keep their own momentum. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+.scroll-contain {
+  overscroll-behavior: contain;
+}
+
+/* Space for the fixed bottom tab bar plus the device gesture area. */
+.pb-safe-nav {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Shared notch / home-indicator padding. Zero on devices without insets. */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Navigation chrome and icon controls never start a text selection or a callout;
+   session and post content keeps selection enabled. */
+nav,
+[role="tablist"],
+.chip,
+button[aria-label] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (min-width: 768px) {
+  .pb-safe-nav {
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  button.size-7,
+  button.size-8,
+  button.size-9,
+  button.h-7.w-7,
+  button.h-8.w-8,
+  button.h-9.w-9 {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  nav a,
+  nav button {
+    min-height: 44px;
+  }
+
+  .text-\[9px\],
+  .text-\[10px\],
+  .text-\[11px\] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* Counter badges stay inside their pill. */
+  .h-4.text-\[9px\],
+  .min-w-4.text-\[9px\] {
+    font-size: 0.625rem;
+    line-height: 1;
+  }
+
+  /* Comfortable tap targets for chips and compact rows. */
+  .chip,
+  .milestone-row,
+  .reaction-button,
+  .calendar-day {
+    min-height: 44px;
+  }
+
+  .reaction-button,
+  .calendar-day {
+    min-width: 44px;
+  }
+}
