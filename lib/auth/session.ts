@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { connectToDatabase } from "@db/db/mongodb";
 import { User } from "@models/index";
+import { debugLog } from "@db/debug/logger";
 
 const COOKIE = "focuscrew_session";
 const MFA_COOKIE = "focuscrew_pending_mfa";
@@ -40,7 +41,10 @@ export async function clearPendingMfa() {
 }
 export async function getCurrentUser() {
   const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
+  if (!token) {
+    debugLog("auth-session", "session.cookie_missing");
+    return null;
+  }
   const key = signingKey();
   let subject: string | undefined; let sessionVersion: unknown;
   try {
@@ -48,10 +52,23 @@ export async function getCurrentUser() {
     if (!payload.sub) return null;
     subject = payload.sub; sessionVersion = payload.sv;
   } catch {
+    debugLog("auth-session", "session.jwt_invalid");
     return null;
   }
   await connectToDatabase();
   const user = await User.findById(subject).select("email full_name role email_verified session_version").lean();
-  if (!user || !user.email_verified || sessionVersion !== user.session_version) return null;
+  if (!user) {
+    debugLog("auth-session", "session.user_missing", { userId: subject });
+    return null;
+  }
+  if (!user.email_verified) {
+    debugLog("auth-session", "session.email_unverified", { userId: subject });
+    return null;
+  }
+  if (sessionVersion !== user.session_version) {
+    debugLog("auth-session", "session.version_mismatch", { tokenVersion: sessionVersion, currentVersion: user.session_version });
+    return null;
+  }
+  debugLog("auth-session", "session.valid", { userId: String(user._id) });
   return { id: String(user._id), email: user.email, full_name: user.full_name, role: user.role };
 }

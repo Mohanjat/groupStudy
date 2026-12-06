@@ -27,20 +27,27 @@ export function GroupsPage() {
 
   const join = useMutation({
     mutationFn: () => joinGroup({ data: { code } }),
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       setCode("");
-      await queryClient.invalidateQueries();
       toast.success(result.already ? "You're already in that crew" : "You joined the crew");
       router.push(`/groups/${result.group_id}`);
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["groups"] }),
+        queryClient.invalidateQueries({ queryKey: ["bootstrap"] }),
+      ]).catch(() => {
+        toast.error("You joined the crew, but the crew list could not refresh. Reload the page to update it.");
+      });
     },
     onError: (e) => toast.error(e?.message || "Could not join that crew"),
   });
 
   const respond = useMutation({
     mutationFn: ({ id, accept }) => respondInvitation({ data: { invitation_id: id, accept } }),
-    onSuccess: async (_r, vars) => {
-      await queryClient.invalidateQueries();
+    onSuccess: (_r, vars) => {
       toast.success(vars.accept ? "Invite accepted" : "Invite declined");
+      void queryClient.invalidateQueries().catch(() => {
+        toast.error("Your invite was updated, but the page could not refresh. Please reload.");
+      });
     },
     onError: (e) => toast.error(e?.message || "Could not update that invite"),
   });

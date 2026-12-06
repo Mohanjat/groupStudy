@@ -6,7 +6,7 @@ import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/co
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginWithMfa } from "@/lib/authMfa";
-import { verifyMfaLogin } from "@db/auth/actions";
+import { verifyMfaLogin } from "@/lib/auth-actions-client";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
 // The /login page. ?returnTo= (or the platform's ?from_url=) is where the visitor

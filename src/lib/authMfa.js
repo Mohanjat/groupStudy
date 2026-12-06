@@ -1,4 +1,4 @@
-import { signIn, verifyMfaLogin } from "@db/auth/actions";
+import { signIn, verifyMfaLogin } from "@/lib/auth-actions-client";
 
 export const loginWithMfa = (email, password) => signIn({ email, password });
 export const continueMfa = (challenge, code) => verifyMfaLogin({ challenge: challenge.mfa_session_token, code });

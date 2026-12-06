@@ -1,4 +1,4 @@
-import { confirmTotpSetup, disableTotp, getTotpStatus, signIn, startTotpSetup, verifyMfaLogin } from "@db/auth/actions";
+import { confirmTotpSetup, disableTotp, getTotpStatus, signIn, startTotpSetup, verifyMfaLogin } from "@/lib/auth-actions-client";
 
 export function mfaSession(challenge) {
   return {

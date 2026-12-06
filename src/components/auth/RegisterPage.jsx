@@ -2,7 +2,7 @@
 import { Lock, Mail, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { registerAccount, resendRegistrationCode, verifyRegistration } from "@db/auth/actions";
+import { registerAccount, resendRegistrationCode, verifyRegistration } from "@/lib/auth-actions-client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";

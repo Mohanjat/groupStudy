@@ -7,6 +7,13 @@ import { TimerProvider } from "@/lib/TimerContext";
 import { Sidebar } from "@/components/app/Sidebar";
 import { Topbar } from "@/components/app/Topbar";
 import { MobileNav } from "@/components/app/MobileNav";
+import { StartTimerDialog } from "@/components/app/StartTimerDialog";
+import { useTimer } from "@/lib/TimerContext";
+
+function TimerDialogHost() {
+  const { startOpen, setStartOpen } = useTimer();
+  return <StartTimerDialog open={startOpen} onOpenChange={setStartOpen} />;
+}
 
 // Forward navigations come in from the right, back navigations leave to the right.
 const PAGE_VARIANTS = {
@@ -24,6 +31,7 @@ export function AppShell({ children }) {
   return (
     <AppDataProvider>
       <TimerProvider>
+        <TimerDialogHost />
         <div className="min-h-screen bg-background">
           <Sidebar />
           <div className="md:pl-16">

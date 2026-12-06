@@ -127,16 +127,12 @@ export function LeaderboardPage() {
                   >
                     {row.rank === 1 ? <Crown className="h-3.5 w-3.5" /> : row.rank}
                   </span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-[10px] font-bold text-foreground">
-                    {row.avatar_url ? (
-                      <img src={row.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      initialsOf(row.name, row.email)
-                    )}
-                  </span>
+                  <Link href={`/groups/${groupId}/members/${encodeURIComponent(row.email)}`} aria-label={`View ${row.name}'s profile`} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-[10px] font-bold text-foreground hover:ring-2 hover:ring-primary">
+                    {row.avatar_url ? <img src={row.avatar_url} alt="" className="h-full w-full object-cover" /> : initialsOf(row.name, row.email)}
+                  </Link>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <p className="truncate text-xs font-semibold text-foreground">{row.isMe ? "You" : row.name}</p>
+                      <Link href={`/groups/${groupId}/members/${encodeURIComponent(row.email)}`} className="truncate text-xs font-semibold text-foreground hover:text-primary">{row.isMe ? "You" : row.name}</Link>
                       {row.streak >= 7 && <Flame className="h-3 w-3 text-warning" />}
                       {row.total >= 600 && (
                         <span className="rounded bg-success/10 px-1 text-[9px] font-bold text-success">10h</span>

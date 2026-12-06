@@ -5,11 +5,13 @@ import { connectToDatabase } from "@db/db/mongodb";
 import { createSession, getCurrentUser, setPendingMfa } from "@db/auth/session";
 import { User } from "@models/index";
 import { sanitizeReturnTo } from "@/lib/authReturnTo";
+import { debugLog } from "@db/debug/logger";
 
 const STATE_COOKIE = "focuscrew_oauth_state";
 const RETURN_COOKIE = "focuscrew_oauth_return";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url); const code = searchParams.get("code"); const state = searchParams.get("state");
+  debugLog("http", "request", { method: "GET", path: "/api/auth/google", query: Object.fromEntries(searchParams.entries()) });
   if (code) return callback(request, code, state);
   const clientId = process.env.GOOGLE_CLIENT_ID; const origin = process.env.NEXTAUTH_URL || new URL(request.url).origin;
   if (!clientId) return NextResponse.redirect(new URL("/login?error=google_not_configured", origin));
@@ -53,7 +55,8 @@ async function callback(request: NextRequest, code: string, state: string | null
     const success = NextResponse.redirect(new URL(returnTo, origin));
     success.cookies.set(STATE_COOKIE, "", { path: "/api/auth/google", maxAge: 0 }); success.cookies.set(RETURN_COOKIE, "", { path: "/api/auth/google", maxAge: 0 });
     return success;
-  } catch {
+  } catch (error) {
+    debugLog("auth-google", "callback.error", { error });
     return response;
   }
 }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Check, Copy, LogOut, Megaphone, Send, Trash2, Trophy, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -282,10 +283,10 @@ export function GroupDetailPage({ groupId }) {
             <ul className="mt-2 space-y-1">
               {data.members.map((m) => (
                 <li key={m.email} className="flex items-center gap-2 rounded-md px-1 py-1.5">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-[9px] font-bold text-foreground">
+                  <Link href={`/groups/${groupId}/members/${encodeURIComponent(m.email)}`} aria-label={`View ${m.name}'s profile`} className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-[9px] font-bold text-foreground hover:ring-2 hover:ring-primary">
                     {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-full w-full object-cover" /> : initialsOf(m.name, m.email)}
-                  </span>
-                  <div className="min-w-0 flex-1">
+                  </Link>
+                  <Link href={`/groups/${groupId}/members/${encodeURIComponent(m.email)}`} className="min-w-0 flex-1">
                     <p className="truncate text-xs font-medium text-foreground">
                       {m.name}
                       {m.email === data.group.owner_email && (
@@ -295,7 +296,7 @@ export function GroupDetailPage({ groupId }) {
                     <p className="num text-[10px] text-muted-foreground">
                       {fmtDuration(m.today)} today · {m.streak}d streak
                     </p>
-                  </div>
+                  </Link>
                   {data.isOwner && m.email !== data.group.owner_email && (
                     <button
                       type="button"

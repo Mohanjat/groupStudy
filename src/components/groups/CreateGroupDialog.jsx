@@ -20,11 +20,16 @@ function CreateGroupForm({ onDone, onCancel }) {
 
   const mutation = useMutation({
     mutationFn: () => createGroup({ data: { name: name.trim(), description: description.trim() } }),
-    onSuccess: async (group) => {
-      await queryClient.invalidateQueries();
+    onSuccess: (group) => {
       toast.success(`${group.name} is live. Share the invite code.`);
       onDone();
       router.push(`/groups/${group.id}`);
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["groups"] }),
+        queryClient.invalidateQueries({ queryKey: ["bootstrap"] }),
+      ]).catch(() => {
+        toast.error("Crew created, but the crew list could not refresh. Reload the page to update it.");
+      });
     },
     onError: (e) => setError(e?.message || "Could not create that crew"),
   });

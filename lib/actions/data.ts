@@ -122,7 +122,16 @@ export async function addMilestone(input: unknown) {
 export async function listNotifications() { const user = await caller(); return rows(await Notification.find({ user_email: user.email }).sort({ createdAt: -1 }).limit(60).lean()); }
 export async function markNotificationsRead(input: unknown = {}) { const data = z.object({ id: z.string().optional() }).parse(input); const user = await caller(); if (data.id) { requireId(data.id); await Notification.updateOne({ _id: data.id, user_email: user.email }, { $set: { read: true } }); } else await Notification.updateMany({ user_email: user.email, read: false }, { $set: { read: true } }); return { ok: true }; }
 export async function getCheckIn(input: unknown) { const { date } = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input); const user = await caller(); return shape(await DailyCheckIn.findOne({ user_email: user.email, date }).lean()); }
-export async function saveCheckIn(input: unknown) { const data = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), intention: z.string().max(300).optional().default(""), reflection: z.string().max(600).optional().default(""), mood: z.enum(["great", "focused", "okay", "tired", "rough"]).optional() }).parse(input); const user = await caller(); return shape(await DailyCheckIn.findOneAndUpdate({ user_email: user.email, date: data.date }, { $set: data, $setOnInsert: { user_email: user.email, date: data.date } }, { upsert: true, new: true, runValidators: true }).lean()); }
+export async function saveCheckIn(input: unknown) {
+  const data = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), intention: z.string().max(300).optional().default(""), reflection: z.string().max(600).optional().default(""), mood: z.enum(["great", "focused", "okay", "tired", "rough"]).optional() }).parse(input);
+  const user = await caller();
+  const { date, ...checkin } = data;
+  return shape(await DailyCheckIn.findOneAndUpdate(
+    { user_email: user.email, date },
+    { $set: checkin, $setOnInsert: { user_email: user.email, date } },
+    { upsert: true, new: true, runValidators: true },
+  ).lean());
+}
 export async function deleteAccount() {
   const user = await caller(); const groups = await userGroups(user.email);
   for (const group of groups) {

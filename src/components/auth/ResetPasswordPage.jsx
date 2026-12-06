@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { resetPassword } from "@db/auth/actions";
+import { resetPassword } from "@/lib/auth-actions-client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";

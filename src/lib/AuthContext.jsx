@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { signOut } from "@db/auth/actions";
+import { signOut } from "@/lib/auth-actions-client";
+import { toast } from "sonner";
 import { currentPath } from "@/lib/authReturnTo";
 
 const authQuery = { queryKey: ["auth", "me"], queryFn: async () => {
@@ -19,7 +20,14 @@ export function AuthProvider({ children }) {
     user: data?.user ?? null, isAuthenticated: Boolean(data?.user), isLoadingAuth: isPending,
     authError: error ? { type: "unknown", message: error.message } : null,
     refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
-    logout: async () => { await signOut(); queryClient.setQueryData(authQuery.queryKey, { user: null }); window.location.assign("/"); },
+    logout: async () => {
+      try { await signOut(); }
+      catch { toast.error("Could not complete sign out. Please try again."); }
+      finally {
+        queryClient.setQueryData(authQuery.queryKey, { user: null });
+        window.location.assign("/");
+      }
+    },
     navigateToLogin: () => window.location.assign(`/login?returnTo=${encodeURIComponent(currentPath())}`),
   }), [data, error, isPending, queryClient]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

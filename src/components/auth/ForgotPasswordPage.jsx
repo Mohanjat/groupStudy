@@ -1,7 +1,7 @@
 "use client";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
-import { requestPasswordReset } from "@db/auth/actions";
+import { requestPasswordReset } from "@/lib/auth-actions-client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";

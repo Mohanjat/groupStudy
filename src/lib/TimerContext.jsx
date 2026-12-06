@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { saveSession } from "@/lib/actions-client";
+import { notifyFocusStart } from "@/lib/groups-client";
 import { useAppData } from "@/lib/AppDataContext";
 import { nowTime, todayKey } from "@/lib/study";
 
@@ -70,6 +71,9 @@ export function TimerProvider({ children }) {
       setNow(Date.now());
       setStartOpen(false);
       toast.success("Focus session started");
+      void notifyFocusStart({ data: { subject: String(subject || "Study") } })
+        .then(({ notified }) => { if (notified > 0) toast.success("Your crew has been notified"); })
+        .catch(() => toast.error("Something went wrong. Please try again."));
     };
 
     const pause = () => {
@@ -109,8 +113,8 @@ export function TimerProvider({ children }) {
         setSession(null);
         await queryClient.invalidateQueries();
         toast.success(`Logged ${minutes} minute${minutes === 1 ? "" : "s"} of ${session.subject}`);
-      } catch (error) {
-        toast.error(error?.message || "Could not save that session");
+      } catch {
+        toast.error("Something went wrong. Please try again.");
       } finally {
         setSaving(false);
       }

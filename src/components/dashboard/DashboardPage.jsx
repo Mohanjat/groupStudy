@@ -55,11 +55,19 @@ export function DashboardPage() {
     onError: (e) => toast.error(e?.message || "Could not delete that session"),
   });
 
-  if (isLoading) return <DashboardSkeleton />;
+  if (isLoading || (isFetching && !data)) return <DashboardSkeleton />;
   if (isError) {
     return (
       <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
         Could not load your dashboard. {error?.message}
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div role="alert" className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+        Could not load your dashboard data. Please try again.
+        <Button variant="outline" className="ml-3" onClick={() => void queryClient.invalidateQueries({ queryKey: ["dashboard"] })}>Retry</Button>
       </div>
     );
   }

@@ -3,6 +3,8 @@ import { Flame, Play, Plus, Target, Timer, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProgressRing } from "@/components/app/ProgressRing";
 import { fmtDuration, formatKeyLong, greetingFor, initialsOf } from "@/lib/study";
+import { FocusTimerControls } from "@/components/app/FocusTimerControls";
+import { useTimer } from "@/lib/TimerContext";
 
 export function ArrivalBanner({
   name,
@@ -18,6 +20,7 @@ export function ArrivalBanner({
   onLogSession,
   onAddGoal,
 }) {
+  const { session } = useTimer();
   const pct = targetMinutes ? Math.min(100, (todayMinutes / targetMinutes) * 100) : 0;
   const remaining = Math.max(0, targetMinutes - todayMinutes);
   const earned = (achievements || []).filter((a) => a.earned);
@@ -82,11 +85,17 @@ export function ArrivalBanner({
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Button onClick={onStartTimer} className="h-9 sm:h-9">
-          <Play className="mr-1.5 h-3.5 w-3.5" />
-          Start focus session
-        </Button>
+      <div className="mt-4 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+        {session ? (
+          <div className="col-span-2 flex min-w-0 sm:col-span-1 sm:flex-1">
+            <FocusTimerControls inline />
+          </div>
+        ) : (
+          <Button onClick={onStartTimer} className="h-9 sm:h-9">
+            <Play className="mr-1.5 h-3.5 w-3.5" />
+            Start focus session
+          </Button>
+        )}
         <Button variant="outline" onClick={onLogSession} className="h-9">
           <Timer className="mr-1.5 h-3.5 w-3.5" />
           Log session

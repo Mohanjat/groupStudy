@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
-import { confirmTotpSetup, disableTotp, getTotpStatus, startTotpSetup, verifyPendingMfa } from "@db/auth/actions";
+import { confirmTotpSetup, disableTotp, getTotpStatus, startTotpSetup, verifyPendingMfa } from "@/lib/auth-actions-client";
 import { sanitizeReturnTo } from "@/lib/authReturnTo";
 
 export function MfaPage() {

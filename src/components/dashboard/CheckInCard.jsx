@@ -35,7 +35,7 @@ export function CheckInCard({ date, checkin }) {
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("Check-in saved");
     },
-    onError: (e) => toast.error(e?.message || "Could not save your check-in"),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 
   return (

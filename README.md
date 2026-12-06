@@ -55,6 +55,10 @@ The importer preserves legacy IDs and remaps references. Re-running it upserts r
 
 Password hashes use bcrypt. Sessions are signed JWTs in HTTP-only, secure-in-production cookies and are checked against the user's session version in MongoDB. TOTP and Google OAuth are implemented. Email sending and cloud uploads require the provider credentials above. Existing Base44 sessions cannot be carried over. MongoDB collections are created by Mongoose on use; schemas define indexes and validation.
 
+### Debugging requests and database activity
+
+In development, the browser console shows server-action request inputs, returned data, errors, and duration. The terminal shows HTTP request details, Mongoose collection operations and query arguments, database connection events, and uncaught Next.js request errors. Sensitive fields such as passwords, tokens, cookies, MFA codes, API keys, OAuth state, and MongoDB URI credentials are redacted. Uploaded file contents are never logged. Production logging is off by default; temporarily set `DEBUG_LOGS=true` to enable it, then turn it off after debugging.
+
 ## Known migration limits
 
 The original project depended on Base44-hosted authentication, service integrations and deployment. Those credentials/data cannot be inferred from source. SMS MFA, arbitrary social/SSO providers, Base44 MCP consent, and Base44's AI credit gateway do not have active replacement workflows in this repository; the source contained no active AI feature or configured MCP server. The existing UI is still predominantly JSX, so strict TypeScript configuration is enabled for migrated TypeScript server/auth/data modules but the full JSX-to-TSX conversion remains outstanding. See `MIGRATION_REPORT.md` for the exact validation status and limitations.

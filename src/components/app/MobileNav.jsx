@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, MessagesSquare, MoreHorizontal, Timer, Users } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, MoreHorizontal, Pause, Play, Timer, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_ITEMS } from "@/components/app/Sidebar";
@@ -26,7 +26,7 @@ function tabRootFor(pathname) {
 export function MobileNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, elapsedMs, openStart } = useTimer();
+  const { session, elapsedMs, openStart, pause, resume } = useTimer();
   const [moreOpen, setMoreOpen] = useState(false);
   const activeTab = tabRootFor(pathname);
 
@@ -57,12 +57,12 @@ export function MobileNav() {
         <div className="flex justify-center">
           <button
             type="button"
-            onClick={openStart}
-            aria-label={session ? "Focus timer running" : "Start focus timer"}
+            onClick={session ? (session.running ? pause : resume) : openStart}
+            aria-label={session ? (session.running ? "Pause focus timer" : "Resume focus timer") : "Start focus timer"}
             className="-mt-6 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20"
           >
             {session ? (
-              <span className="num text-[10px] font-bold">{formatElapsed(elapsedMs).slice(3)}</span>
+              <><span className="num text-[10px] font-bold">{formatElapsed(elapsedMs).slice(3)}</span>{session.running ? <Pause className="h-3 w-3"/> : <Play className="h-3 w-3"/>}</>
             ) : (
               <Timer className="h-5 w-5" />
             )}
